@@ -1,0 +1,25 @@
+# Local environment and credentials
+/.env
+/.env.*
+!/.env.example
+/auth.json
+/storage/*.key
+
+# Installed dependencies
+/vendor/
+/node_modules/
+
+# Build output and local development files
+/public/build/
+/public/hot
+/public/storage
+/bootstrap/ssr/
+
+# Generated Wayfinder files
+/resources/js/actions/
+/resources/js/routes/
+/resources/js/wayfinder/
+
+# Test caches
+/.phpunit.cache/
+/.phpunit.result.cache
