@@ -28,3 +28,15 @@ Version 1.0 remains a single-user release. Multiple boards, customizable workflo
 
 - [Architecture](ARCHITECTURE.md) covers the application stack, deployment, and non-functional requirements.
 - [Agent instructions](AGENTS.md) describe how AI tools help prioritize work, define tasks, and support implementation and review.
+
+## Quick Start
+
+Start the Laravel application:
+```bash
+php artisan serve
+```
+
+In parallel, keep the React components updated:
+```bash
+npm run dev
+```
