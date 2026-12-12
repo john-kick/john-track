@@ -12,6 +12,7 @@
 # Build output and local development files
 /public/build/
 /public/hot
+/public/fonts-manifest.dev.json
 /public/storage
 /bootstrap/ssr/
 
@@ -23,3 +24,6 @@
 # Test caches
 /.phpunit.cache/
 /.phpunit.result.cache
+
+# VSCode
+.vscode
