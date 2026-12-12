@@ -32,11 +32,13 @@ Version 1.0 remains a single-user release. Multiple boards, customizable workflo
 ## Quick Start
 
 Start the Laravel application:
+
 ```bash
 php artisan serve
 ```
 
 In parallel, keep the React components updated:
+
 ```bash
 npm run dev
 ```
