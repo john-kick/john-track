@@ -2,7 +2,7 @@
 
 John Track is a personal Kanban web application for capturing tickets and moving work from To do through In progress to Done. The MVP should be usable for real work. Version 1.0 should be dependable enough to use as the owner's everyday tracker.
 
-The repository is in the planning stage. Development runs locally on the owner's workstation. Production will run on a homelab server and be reachable over the internet, with ticket data accessible to the owner after sign-in. `track.server-kicker.de` is the proposed production hostname.
+The application currently renders the John Track home page. Development runs locally on the owner's workstation. Production will run on a homelab server and be reachable over the internet, with ticket data accessible to the owner after sign-in. `track.server-kicker.de` is the proposed production hostname.
 
 ## MVP
 
@@ -26,6 +26,7 @@ Version 1.0 remains a single-user release. Multiple boards, customizable workflo
 
 ## Project documentation
 
+- [Roadmap](ROADMAP.md) tracks completed work and sequences the MVP and 1.0 releases.
 - [Architecture](ARCHITECTURE.md) covers the application stack, deployment, and non-functional requirements.
 - [Agent instructions](AGENTS.md) describe how AI tools help prioritize work, define tasks, and support implementation and review.
 
@@ -113,3 +114,102 @@ git status --porcelain --untracked-files=all
 ```
 
 The command should print nothing when you follow these steps from a fresh checkout.
+
+## Run locally with Docker
+
+Run these commands from the root of a fresh checkout. The image includes PHP, Composer dependencies, and compiled frontend assets, so Docker handles the build and serves the app directly.
+
+### Prerequisites
+
+Install Docker with the Buildx plugin. If you use the optional Compose workflow, install the Compose plugin too. See the [Docker installation guide](https://docs.docker.com/engine/install/), [Buildx setup](https://github.com/docker/buildx#installing), and [Compose installation guide](https://docs.docker.com/compose/install/).
+
+```bash
+docker version
+docker buildx version
+```
+
+### Build the image
+
+```bash
+docker build -t john-track:local .
+```
+
+### Prepare runtime settings
+
+On the first run, generate a Laravel application key using the image and save it with the local runtime settings in `.env.docker`. Reuse this Git-ignored file on subsequent runs.
+
+```bash
+app_key=$(docker run --rm --entrypoint php john-track:local artisan key:generate --show --no-ansi) &&
+cat > .env.docker <<EOF
+APP_NAME=John Track
+APP_ENV=local
+APP_KEY=$app_key
+APP_DEBUG=false
+APP_URL=http://127.0.0.1:8080
+DB_CONNECTION=sqlite
+SESSION_DRIVER=file
+CACHE_STORE=file
+QUEUE_CONNECTION=sync
+EOF
+```
+
+### Start the container
+
+Publish the HTTP port on localhost.
+
+```bash
+docker run --detach --rm --name john-track \
+  --env-file .env.docker \
+  --publish 127.0.0.1:8080:8080 \
+  john-track:local
+```
+
+If port 8080 is in use, change the host port in the publish mapping and use the same port in `APP_URL` and the browser.
+
+#### Optional Docker Compose workflow
+
+To start the container with Compose instead, use the following configuration in a local `docker-compose.yaml`. Git ignores this file.
+
+```yaml
+services:
+  app:
+    container_name: john-track
+    image: john-track:local
+    env_file: .env.docker
+    ports:
+      - "127.0.0.1:8080:8080"
+```
+
+```bash
+docker compose up --detach
+```
+
+### Verify the container
+
+Open [http://127.0.0.1:8080](http://127.0.0.1:8080) in a browser. The page should display the **John Track** heading. The browser's Network tab should show the compiled JavaScript and CSS loading from the same address.
+
+Run a query against an in-memory SQLite database inside the running container. The command should print `1`.
+
+```bash
+docker exec john-track php -r '$db = new PDO("sqlite::memory:"); echo $db->query("SELECT 1")->fetchColumn(), PHP_EOL;'
+```
+
+### Stop the container
+
+For `docker run`, stop the container. Docker removes it automatically because it was started with `--rm`.
+
+```bash
+docker stop john-track
+```
+
+For Compose, stop and remove the container and its network.
+
+```bash
+docker compose down
+```
+
+Check that the procedure left the checkout clean. From a fresh checkout, this command should print nothing.
+
+```bash
+git status --porcelain --untracked-files=all
+```
