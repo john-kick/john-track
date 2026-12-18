@@ -1,0 +1,43 @@
+name: Create Docker image
+
+on:
+  pull_request:
+  push:
+    branches: 
+      - main
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image-build:
+    name: Build image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build
+        run: docker build -t "john-track:${GITHUB_SHA:0:12}" .
+
+      - name: Publish
+        if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository}}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+          tag="${GITHUB_SHA:0:12}"
+          image="ghcr.io/john-kick/john-track:$tag"
+          docker tag "john-track:$tag" "$image"
+          docker push "$image"
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            release_image="ghcr.io/john-kick/john-track:${GITHUB_REF_NAME}"
+            docker tag "$image" "$release_image"
+            docker push "$release_image"
+          fi
