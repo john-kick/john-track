@@ -31,9 +31,10 @@ jobs:
         run: |
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
-          short_image="ghcr.io/john-kick/john-track:${GITHUB_SHA:0:12}"
-          docker tag "$image" "$short_image"
-          docker push "$short_image"
+          tag="${GITHUB_SHA:0:12}"
+          image="ghcr.io/john-kick/john-track:$tag"
+          docker tag "john-track:$tag" "$image"
+          docker push "$image"
 
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             release_image="ghcr.io/john-kick/john-track:${GITHUB_REF_NAME}"
