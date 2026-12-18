@@ -25,6 +25,7 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && npm run build
 
 FROM php:8.5-fpm-bookworm AS runtime
+LABEL org.opencontainers.image.source="https://github.com/john-kick/john-track"
 WORKDIR /app
 
 COPY --from=build /app/artisan /app/composer.json ./
