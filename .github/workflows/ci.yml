@@ -31,4 +31,13 @@ jobs:
             php artisan key:generate
 
         - name: Run Laravel tests
-          run: php artisan test
+          run: php artisan test --log-junit=test-results.xml
+
+        - name: Publish Laravel test results
+          if: ${{ !cancelled() && hashFiles('test-results.xml') != '' }}
+          uses: dorny/test-reporter@v3
+          with:
+              name: Laravel test results
+              path: test-results.xml
+              reporter: phpunit-junit
+              list-tests: failed
