@@ -8,6 +8,7 @@
 !/.env.example
 /auth.json
 /storage/*.key
+/.npmrc
 
 # Installed dependencies
 /vendor/

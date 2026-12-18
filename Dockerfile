@@ -24,8 +24,21 @@ RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && npm ci \
     && npm run build
 
-RUN chown -R www-data:www-data /app
-USER www-data
+FROM php:8.5-fpm-bookworm AS runtime
+WORKDIR /app
 
+COPY --from=build /app/artisan /app/composer.json ./
+COPY --from=build /app/app ./app
+COPY --from=build /app/bootstrap/*.php ./bootstrap/
+COPY --from=build /app/config ./config
+COPY --from=build /app/database ./database
+COPY --from=build /app/public ./public
+COPY --from=build /app/resources/views ./resources/views
+COPY --from=build /app/routes ./routes
+COPY --from=build /app/vendor ./vendor
+COPY --from=build --chown=www-data:www-data /app/bootstrap/cache ./bootstrap/cache
+COPY --from=build --chown=www-data:www-data /app/storage ./storage
+
+USER www-data
 EXPOSE 8080
 ENTRYPOINT ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8080"]
