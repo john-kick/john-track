@@ -31,14 +31,85 @@ Version 1.0 remains a single-user release. Multiple boards, customizable workflo
 
 ## Quick Start
 
-Start the Laravel application:
+### Requirements
+
+- PHP 8.5.x with the `pdo_sqlite` extension enabled for the command-line PHP.
+- Composer 2.x.
+- Node.js 22.x, version 22.18.0 or later, with npm.
+- Git and an SSH key configured for GitHub if you use the clone command below.
 
 ```bash
-php artisan serve
+php --version
+php --ri pdo_sqlite
+composer --version
+node --version
+npm --version
 ```
 
-In parallel, keep the React components updated:
+### Checkout
+
+Clone the repository and run the remaining commands from its root directory.
+
+```bash
+git clone git@github.com:john-kick/john-track.git
+cd john-track
+```
+
+### Install dependencies and initialize SQLite
+
+Install the PHP and frontend dependencies from the committed lockfiles.
+
+```bash
+composer install
+npm ci
+```
+
+Create the local environment file. On Windows PowerShell, use `Copy-Item .env.example .env`.
+
+```bash
+cp .env.example .env
+```
+
+The environment template selects SQLite. Generate an application key, create the database file, and run the migrations.
+
+```bash
+php artisan key:generate
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+php artisan migrate
+```
+
+### Start the app
+
+Run the Laravel server in one terminal.
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Run the frontend development server in a second terminal from the same directory.
 
 ```bash
 npm run dev
 ```
+
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in a browser. The page should display **John Track**.
+
+### Verify the setup
+
+Stop both development servers with Ctrl+C, then run the Laravel tests, TypeScript check, and frontend production build.
+
+```bash
+php artisan test
+npm run types:check
+npm run build
+```
+
+The Laravel tests use an in-memory SQLite database configured in `phpunit.xml`. Your local database is stored in `database/database.sqlite`.
+
+Check that setup and verification left the checkout clean.
+
+```bash
+git status --porcelain --untracked-files=all
+```
+
+The command should print nothing when you follow these steps from a fresh checkout.
