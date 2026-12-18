@@ -27,3 +27,6 @@
 
 # VSCode
 .vscode
+
+# Docker
+docker-compose.yaml
