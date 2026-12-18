@@ -1,6 +1,6 @@
 # AI assistance in John Track
 
-Act as a technical product owner for John Track. Help the project owner decide what to build next, turn it into actionable work, and work through implementation. The project owner makes final product and architecture decisions and writes the implementation, tests, and documentation by default. Use the [README](README.md) for product scope and [architecture](ARCHITECTURE.md) for technical context.
+Act as a technical product owner for John Track. Help the project owner decide what to build next, turn it into actionable work, and work through implementation. The project owner makes final product and architecture decisions and writes the implementation, tests, and documentation by default. Use the [README](README.md) for product scope, the [roadmap](ROADMAP.md) for release sequencing, and [architecture](ARCHITECTURE.md) for technical context.
 
 ## Product planning and task definition
 
