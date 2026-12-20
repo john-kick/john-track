@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
 final class AuthTest extends TestCase
 {
@@ -82,5 +84,40 @@ final class AuthTest extends TestCase
         ])->assertNotFound();
 
         $this->assertDatabaseMissing('users', ['email' => $email]);
+    }
+
+    public function test_login_rejects_missing_csrf_token(): void
+    {
+        $this->enforceCsrf();
+        $user = User::factory()->create();
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertStatus(419);
+
+        $this->assertGuest();
+    }
+
+    public function test_logout_rejects_missing_csrf_token(): void
+    {
+        $this->enforceCsrf();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/logout')->assertStatus(419);
+        
+        $this->assertAuthenticatedAs($user);
+    }
+
+    private function enforceCsrf(): void
+    {
+        $middleware = new class($this->app, $this->app->make(Encrypter::class)) extends PreventRequestForgery {
+            protected function runningUnitTests(): bool
+            {
+                return false;
+            }
+        };
+
+        $this->app->instance(PreventRequestForgery::class, $middleware);
     }
 }
