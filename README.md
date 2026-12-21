@@ -79,6 +79,14 @@ php -r "file_exists('database/database.sqlite') || touch('database/database.sqli
 php artisan migrate
 ```
 
+### Create the owner
+
+Run the Laravel `create:owner` command and enter the required information.
+
+```bash
+php artisan create:owner
+```
+
 ### Start the app
 
 Run the Laravel server in one terminal.
