@@ -1,5 +1,7 @@
 <?php
 
 return [
-    'password' => env('ADMIN_KEY'),
+    'name' => 'Admin',
+    'username' => 'admin',
+    'email' => 'admin@server-kicker.de',
 ];
