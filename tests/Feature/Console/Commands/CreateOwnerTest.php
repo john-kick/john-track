@@ -14,6 +14,7 @@ class CreateOwnerTest extends TestCase
     use RefreshDatabase;
 
     private const string OWNER_USERNAME = 'admin';
+    private const string OWNER_PASSWORD = 'TestPassword123!';
     private const string PASSWORD_ALLOWED_SPECIAL_CHARACTERS = '!"§$%&/\\{}()[]`+*~#\'-_.:,;@€<>|';
 
     public function test_create_owner_with_valid_input_creates_owner(): void
@@ -108,11 +109,48 @@ class CreateOwnerTest extends TestCase
         $this->assertTrue(User::query()->where('username', '=', self::OWNER_USERNAME)->exists());
     }
 
+    #[DataProvider('data_provider_mixed_case_username')]
+    public function test_create_owner_username_is_case_insensitive(string $username1, string $username2): void
+    {
+        $this->invoke_command(username: $username1);
+        $user = User::get()->first();
+
+        $this->post('/login', [
+            'username' => $username2,
+            'password' => self::OWNER_PASSWORD,
+        ])->assertRedirect('/');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public static function data_provider_mixed_case_username(): iterable
+    {
+        yield 'lowercase vs uppercase' => [
+            'username1' => 'john',
+            'username2' => 'JOHN',
+        ];
+
+        yield 'uppercase vs lowercase' => [
+            'username1' => 'JOHN',
+            'username2' => 'john',
+        ];
+
+        yield 'mixed vs inverted mixed' => [
+            'username1' => 'JoHn',
+            'username2' => 'jOhN',
+        ];
+
+        yield 'numbers are unaffected' => [
+            'username1' => 'john123',
+            'username2' => 'JOHN123',
+        ];
+    }
+
     private function invoke_command(
         string $username = self::OWNER_USERNAME,
         string $email = 'admin@server-kicker.de',
         string $name = 'Admin',
-        string $password = 'TestPassword123!',
+        string $password = self::OWNER_PASSWORD,
     ): PendingCommand {
         return $this->artisan('create:owner')
             ->expectsQuestion('Username', $username)

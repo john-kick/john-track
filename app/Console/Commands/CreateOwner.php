@@ -26,9 +26,11 @@ class CreateOwner extends Command
             return self::SUCCESS;
         }
 
+        $username = $this->option('username')
+            ?? $this->ask('Username', config('owner.username'));
+
         $userData = [
-            'username' => $this->assertValidUsername($this->option('username')
-                ?? $this->ask('Username', config('owner.username'))),
+            'username' => $this->normalizeUsername($this->assertValidUsername($username)),
             'email' => $this->assertValidEmail($this->option('email')
                 ?? $this->ask('Email', config('owner.email'))),
             'name' => $this->assertValidName($this->option('name')
@@ -41,6 +43,20 @@ class CreateOwner extends Command
         return self::SUCCESS;
     }
 
+    /**
+     * Converts the username to lowercase
+     */
+    private function normalizeUsername(string $username): string
+    {
+        return strtolower($username);
+    }
+
+    /**
+     * Asserts that the username is valid and throws `InvalidArgumentException` if it is not.
+     * The name is valid if it is between 3 and 64 characters long and only contains allowed characters.
+     * @throws InvalidArgumentException
+     * @return  string  The username that was entered
+     */
     private function assertValidUsername(string $username): string
     {
         echo "Got username $username" . PHP_EOL;
@@ -62,6 +78,11 @@ class CreateOwner extends Command
         return $username;
     }
 
+    /**
+     * Asserts that the email is valid, using `FILTER_VALIDATE_EMAIL`.
+     * @throws InvalidArgumentException
+     * @return  string  The email that was entered
+     */
     private function assertValidEmail(string $email): string {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('Invalid email address');
@@ -70,6 +91,11 @@ class CreateOwner extends Command
         return $email;
     }
 
+    /**
+     * Asserts that the display name is valid.
+     * The display name is valid when it is between 3 and 64 characters long and only consists of allowed characters.
+     * @throws InvalidArgumentException
+     */
     private function assertValidName(string $name): string
     {
         // Minlenght 3
@@ -90,6 +116,13 @@ class CreateOwner extends Command
         return $name;
     }
 
+    /**
+     * Asserts that the password is valid.
+     * The password is valid when it is between 8 and 64 characters long,
+     * contains at least one lowercase, one uppercase, one number and one special character each,
+     * and only contains allowed
+     * @throws InvalidArgumentException
+     */
     private function assertValidPassword(string $password): string {
         // Minlength 8
         if (strlen($password) < 8) {
