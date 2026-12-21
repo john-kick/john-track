@@ -10,19 +10,19 @@ export default function Login() {
                 {({ errors, processing}) => (
                     <>
                         <div>
-                            <label htmlFor="email">Email</label>
+                            <label htmlFor="username">Username</label>
                             <input
-                                id="email"
-                                name="email"
-                                type="email"
+                                id="username"
+                                name="username"
+                                type="text"
                                 autoComplete="username"
                                 required
                                 className="focus-visible:outline-2 focus-visible:outline-offset-2"
-                                aria-invalid={Boolean(errors.email)}
-                                aria-describedby={errors.email ? 'email-error' : undefined}
+                                aria-invalid={Boolean(errors.username)}
+                                aria-describedby={errors.username ? 'username-error' : undefined}
                             />
-                            {errors.email && (
-                                <p id="email-error" role="alert">{errors.email}</p>
+                            {errors.username && (
+                                <p id="username-error" role="alert">{errors.username}</p>
                             )}
                         </div>
 

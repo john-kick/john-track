@@ -17,7 +17,7 @@ final class AuthTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password',
         ])->assertRedirect('/');
 
@@ -30,12 +30,11 @@ final class AuthTest extends TestCase
 
         $this->from('/login')
             ->post('/login', [
-                // `email` must be a valid email
-                'email' => $user->email,
+                'username' => $user->username,
                 'password' => 'invalid-password',
             ])
             ->assertRedirect('/login')
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('username');
 
             // Must not be logged in
             $this->assertGuest();
@@ -58,32 +57,34 @@ final class AuthTest extends TestCase
 
         for ($i = 0; $i < 5; $i++) {
             $this->post('/login', [
-                'email' => $user->email,
-                'password' => 'invalid-password'
+                'username' => $user->username,
+                'password' => 'invalid-password',
             ]);
         }
 
         // Sixth failed login should result in HTTP 429
         $this->post('/login', [
-            'email' => $user->email,
-            'password' => 'invalid-password'
+            'username' => $user->username,
+            'password' => 'invalid-password',
         ])->assertStatus(429);
     }
 
     public function test_registration_is_blocked(): void
     {
+        $username = 'test_user';
         $email = 'test@example.com';
 
         $this->get('/register')->assertNotFound();
 
         $this->post('/register', [
             'name' => 'Test User',
+            'username' => $username,
             'email' => $email,
             'password' => 'password',
             'password_confirmation' => 'password',
         ])->assertNotFound();
 
-        $this->assertDatabaseMissing('users', ['email' => $email]);
+        $this->assertDatabaseMissing('users', ['username' => $username]);
     }
 
     public function test_login_rejects_missing_csrf_token(): void
@@ -92,7 +93,7 @@ final class AuthTest extends TestCase
         $user = User::factory()->create();
 
         $this->post('/login', [
-            'email' => $user->email,
+            'username' => $user->username,
             'password' => 'password',
         ])->assertStatus(419);
 
