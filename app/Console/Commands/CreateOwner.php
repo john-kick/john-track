@@ -12,6 +12,8 @@ use InvalidArgumentException;
 #[Description('Creates the Owner (admin) user')]
 class CreateOwner extends Command
 {
+    private const string PASSWORD_ALLOWED_SPECIAL_CHARACTERS = '!"§$%&/\\{}()[]`+*~#\'-_.:,;@€<>|';
+
     /**
      * Execute the console command.
      */
@@ -39,7 +41,7 @@ class CreateOwner extends Command
         return self::SUCCESS;
     }
 
-    private function assertValidUsername(string $username): void
+    private function assertValidUsername(string $username): string
     {
         echo "Got username $username" . PHP_EOL;
         // Minlength 3
@@ -56,15 +58,19 @@ class CreateOwner extends Command
         if (preg_match('/[^a-zA-Z0-9-_\.]/', $username)) {
             throw new InvalidArgumentException('Username must only contain these characters: a-z,A-Z,0-9,-,_,.');
         }
+
+        return $username;
     }
 
-    private function assertValidEmail(string $email): void {
+    private function assertValidEmail(string $email): string {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('Invalid email address');
         }
+
+        return $email;
     }
 
-    private function assertValidName(string $name): void
+    private function assertValidName(string $name): string
     {
         // Minlenght 3
         if (strlen($name) < 3) {
@@ -80,9 +86,11 @@ class CreateOwner extends Command
         if (preg_match('/[^a-zA-Z-\.]/', $name)) {
             throw new InvalidArgumentException('Display name must only contain these characters: a-z,A-Z,-,.');
         }
+
+        return $name;
     }
 
-    private function assertValidPassword(string $password): void {
+    private function assertValidPassword(string $password): string {
         // Minlength 8
         if (strlen($password) < 8) {
             throw new InvalidArgumentException('Password must be at least 8 characters long');
@@ -108,14 +116,28 @@ class CreateOwner extends Command
             throw new InvalidArgumentException('Password must contain at least one number');
         }
 
-        // Must contain special character
-        $specialCharacters = '!"§$%&/\\{}()[]`+*~#\'-_.:,;@€<>|';
-        $pattern = '/[' . preg_quote($specialCharacters, '/') . ']/u';
+        // Must contain at least one special character
+        $pattern = '/[' . preg_quote(self::PASSWORD_ALLOWED_SPECIAL_CHARACTERS, '/') . ']/u';
 
         if (preg_match($pattern, $password) !== 1) {
             throw new InvalidArgumentException(
                 'Password must contain at least one accepted special character.'
+                . 'Allowed special characters: ' . self::PASSWORD_ALLOWED_SPECIAL_CHARACTERS
             );
         }
+
+        // Must contain only special characters from the allowed list
+        $invalidCharacterPattern = '/[^a-zA-Z0-9'
+            . preg_quote(self::PASSWORD_ALLOWED_SPECIAL_CHARACTERS, '/')
+            . ']/u';
+
+        if (preg_match($invalidCharacterPattern, $password) !== 0) {
+            throw new InvalidArgumentException(
+                'Password contains a character that is not allowed.'
+                . 'Allowed special characters: ' . self::PASSWORD_ALLOWED_SPECIAL_CHARACTERS
+            );
+        }
+
+        return $password;
     }
 }

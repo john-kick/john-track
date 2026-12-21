@@ -13,7 +13,7 @@ final class AuthTest extends TestCase
     use RefreshDatabase;
 
     public function test_login_with_valid_credentials(): void
-    {
+    {    
         $user = User::factory()->create();
 
         $this->post('/login', [
