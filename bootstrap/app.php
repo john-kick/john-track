@@ -18,10 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
-        $middleware->trustProxies(
-            at: env('TRUSTED_PROXIES'),
-            headers: Request::HEADER_X_FORWARDED_PROTO,
-        );
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_PROTO);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
