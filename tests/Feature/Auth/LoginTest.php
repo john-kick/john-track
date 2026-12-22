@@ -8,7 +8,7 @@ use Tests\TestCase;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 
-final class AuthTest extends TestCase
+final class LoginTest extends TestCase
 {
     use RefreshDatabase;
 
