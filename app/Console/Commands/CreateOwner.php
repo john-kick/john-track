@@ -19,24 +19,15 @@ class CreateOwner extends Command
      */
     public function handle()
     {
-
         $user = User::query()->exists();
         if ($user) {
             echo 'A user already exists; skipping provisioning';
             return self::SUCCESS;
         }
 
-        $username = $this->option('username')
-            ?? $this->ask('Username', config('owner.username'));
+        $userData = $this->gather_input();
 
-        $userData = [
-            'username' => $this->normalizeUsername($this->assertValidUsername($username)),
-            'email' => $this->assertValidEmail($this->option('email')
-                ?? $this->ask('Email', config('owner.email'))),
-            'name' => $this->assertValidName($this->option('name')
-                ?? $this->ask('Display name', config('owner.name'))),
-            'password' => $this->assertValidPassword($this->secret('Password', false)),
-        ];
+        $userData['username'] = $this->normalizeUsername($userData['username']);
 
         $user = User::create($userData);
         echo "Owner '{$user->username}' created";
@@ -55,15 +46,14 @@ class CreateOwner extends Command
      * Asserts that the username is valid and throws `InvalidArgumentException` if it is not.
      * The name is valid if it is between 3 and 64 characters long and only contains allowed characters.
      * @throws InvalidArgumentException
-     * @return  string  The username that was entered
      */
-    private function assertValidUsername(string $username): string
+    private function assertValidUsername(string $username): void
     {
         echo "Got username $username" . PHP_EOL;
         // Minlength 3
         if (strlen($username) < 3) {
             throw new InvalidArgumentException("Username must be at least 3 characters long");
-        }   
+        }
 
         // Maxlength 64
         if (strlen($username) > 64) {
@@ -74,21 +64,17 @@ class CreateOwner extends Command
         if (preg_match('/[^a-zA-Z0-9-_\.]/', $username)) {
             throw new InvalidArgumentException('Username must only contain these characters: a-z,A-Z,0-9,-,_,.');
         }
-
-        return $username;
     }
 
     /**
      * Asserts that the email is valid, using `FILTER_VALIDATE_EMAIL`.
      * @throws InvalidArgumentException
-     * @return  string  The email that was entered
      */
-    private function assertValidEmail(string $email): string {
+    private function assertValidEmail(string $email): void
+    {
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             throw new InvalidArgumentException('Invalid email address');
         }
-
-        return $email;
     }
 
     /**
@@ -96,7 +82,7 @@ class CreateOwner extends Command
      * The display name is valid when it is between 3 and 64 characters long and only consists of allowed characters.
      * @throws InvalidArgumentException
      */
-    private function assertValidName(string $name): string
+    private function assertValidName(string $name): void
     {
         // Minlenght 3
         if (strlen($name) < 3) {
@@ -112,8 +98,6 @@ class CreateOwner extends Command
         if (preg_match('/[^a-zA-Z-\.]/', $name)) {
             throw new InvalidArgumentException('Display name must only contain these characters: a-z,A-Z,-,.');
         }
-
-        return $name;
     }
 
     /**
@@ -123,7 +107,8 @@ class CreateOwner extends Command
      * and only contains allowed
      * @throws InvalidArgumentException
      */
-    private function assertValidPassword(string $password): string {
+    private function assertValidPassword(string $password): void
+    {
         // Minlength 8
         if (strlen($password) < 8) {
             throw new InvalidArgumentException('Password must be at least 8 characters long');
@@ -170,7 +155,32 @@ class CreateOwner extends Command
                 . 'Allowed special characters: ' . self::PASSWORD_ALLOWED_SPECIAL_CHARACTERS
             );
         }
+    }
 
-        return $password;
+    /**
+     * Asks the user for the required information, falling back to default configuration.
+     * Validates the given input.
+     * @return array<mixed|string>  [username, email, name, password]
+     */
+    private function gather_input(): array
+    {
+        $username = $this->option('username') ?? $this->ask('Username', config('owner.username'));
+        $this->assertValidUsername($username);
+
+        $email = $this->option('email') ?? $this->ask('Email', config('owner.email'));
+        $this->assertValidEmail($email);
+
+        $name = $this->option('name') ?? $this->ask('Display name', config('owner.name'));
+        $this->assertValidName($name);
+
+        $password = $this->secret('Password', false);
+        $this->assertValidPassword($password);
+
+        return [
+            'username' => $username,
+            'email' => $email,
+            'name' => $name,
+            'password' => $password
+        ];
     }
 }
