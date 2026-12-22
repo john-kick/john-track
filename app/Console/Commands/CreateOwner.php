@@ -160,6 +160,7 @@ class CreateOwner extends Command
     /**
      * Asks the user for the required information, falling back to default configuration.
      * Validates the given input.
+     * @throws InvalidArgumentException
      * @return array<mixed|string>  [username, email, name, password]
      */
     private function gather_input(): array
