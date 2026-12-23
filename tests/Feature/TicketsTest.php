@@ -104,6 +104,16 @@ final class TicketsTest extends TestCase
         ];
 
         foreach ([
+            'Non-breaking space' => "\u{00A0}",
+            'Em space' => "\u{2003}",
+        ] as $name => $space) {
+            yield "$name only in summary" => [
+                'ticketData' => ['summary' => $space],
+                'expectedExeceptionMessage' => 'CHECK constraint failed: tickets_summary_nonempty',
+            ];
+        }
+
+        foreach ([
             'Line feed' => "\n",
             'Carriage return' => "\r",
             'CRLF' => "\r\n",

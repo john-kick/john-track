@@ -16,7 +16,12 @@ return new class extends Migration
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 summary VARCHAR NOT NULL
                     CONSTRAINT tickets_summary_nonempty
-                    CHECK (length(trim(summary, char(9, 10, 11, 12, 13, 32))) > 0)
+                    -- Code points in the Unicode White_Space property.
+                    CHECK (length(trim(summary, char(
+                        9, 10, 11, 12, 13, 32, 133, 160, 5760,
+                        8192, 8193, 8194, 8195, 8196, 8197, 8198, 8199, 8200, 8201, 8202,
+                        8232, 8233, 8239, 8287, 12288
+                    ))) > 0)
                     CONSTRAINT tickets_summary_single_line
                     -- LF, vertical tab, form feed, CR, next line, line separator, paragraph separator.
                     CHECK (summary NOT GLOB ('*[' || char(10, 11, 12, 13, 133, 8232, 8233) || ']*')),
