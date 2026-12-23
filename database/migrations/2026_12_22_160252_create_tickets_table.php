@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('tickets', function (Blueprint $table) {
             $table->id();
-            $table->string('ticket-id')->unique()->nullable(false);
             $table->string('summary')->nullable(false);
             $table->string('description')->nullable(true);
             $table->enum('status', ['todo', 'in-progress', 'done'])->nullable(false)->default('todo');
