@@ -15,7 +15,11 @@ return new class extends Migration
             CREATE TABLE tickets (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 summary VARCHAR NOT NULL
-                    CONSTRAINT tickets_summary_nonempty CHECK (length(trim(summary)) > 0),
+                    CONSTRAINT tickets_summary_nonempty
+                    CHECK (length(trim(summary, char(9, 10, 11, 12, 13, 32))) > 0)
+                    CONSTRAINT tickets_summary_single_line
+                    -- LF, vertical tab, form feed, CR, next line, line separator, paragraph separator.
+                    CHECK (summary NOT GLOB ('*[' || char(10, 11, 12, 13, 133, 8232, 8233) || ']*')),
                 description VARCHAR,
                 status VARCHAR NOT NULL DEFAULT 'todo'
                     CHECK (status IN ('todo', 'in-progress', 'done')),

@@ -93,6 +93,28 @@ final class TicketsTest extends TestCase
             'expectedExeceptionMessage' => 'CHECK constraint failed: tickets_summary_nonempty',
         ];
 
+        yield 'Whitespace-only summary' => [
+            'ticketData' => [
+                'summary' => "\t\n",
+                'description' => 'This is a test ticket',
+                'status' => 'todo',
+                'position' => 0,
+            ],
+            'expectedExeceptionMessage' => 'CHECK constraint failed: tickets_summary_nonempty',
+        ];
+
+        foreach ([
+            'Line feed' => "\n",
+            'Carriage return' => "\r",
+            'CRLF' => "\r\n",
+            'Unicode line separator' => "\u{2028}",
+        ] as $name => $lineBreak) {
+            yield "$name in summary" => [
+                'ticketData' => ['summary' => "First line{$lineBreak}Second line"],
+                'expectedExeceptionMessage' => 'CHECK constraint failed: tickets_summary_single_line',
+            ];
+        }
+
         yield 'Invalid status' => [
             'ticketData' => [
                 'summary' => 'Test ticket',
