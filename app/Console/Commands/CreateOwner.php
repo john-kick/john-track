@@ -49,7 +49,6 @@ class CreateOwner extends Command
      */
     private function assertValidUsername(string $username): void
     {
-        echo "Got username $username" . PHP_EOL;
         // Minlength 3
         if (strlen($username) < 3) {
             throw new InvalidArgumentException("Username must be at least 3 characters long");
