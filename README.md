@@ -34,10 +34,70 @@ Version 1.0 remains a single-user release. Multiple boards, customizable workflo
 
 ### Requirements
 
-- PHP 8.5.x with the `pdo_sqlite` extension enabled for the command-line PHP.
-- Composer 2.x.
+- PHP 8.5.x with these extensions enabled for the command-line PHP:
+  - **Application runtime:** `ctype`, `fileinfo`, `filter`, `hash`, `iconv`, `json`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_sqlite`, `session`, and `tokenizer`.
+  - **Local development and tests:** `dom`, `libxml`, `phar`, `reflection`, `simplexml`, `xml`, and `xmlwriter` in addition to the runtime extensions.
+  - The application uses SQLite by default, so `pdo_sqlite` is required even though it is not declared as a Composer package requirement. Extensions such as `curl`, `intl`, `gd`, `gmp`, `pcntl`, `posix`, and `redis` are optional for features that this project does not enable by default.
+- Composer 2.x. Use a current Composer 2 release; the Debian/Ubuntu Composer 2.2 package is too old for PHP 8.5 and emits deprecation notices during installation.
 - Node.js 22.x, version 22.18.0 or later, with npm.
 - Git and an SSH key configured for GitHub if you use the clone command below.
+
+On Debian or Ubuntu with the PHP 8.5 packages installed, enable the extensions needed by
+the application and its test tools with:
+
+```bash
+sudo apt-get update
+sudo apt-get install --reinstall php8.5-cli php8.5-common php8.5-sqlite3 php8.5-mbstring php8.5-xml
+sudo phpenmod -v 8.5 -s cli mbstring pdo_sqlite
+```
+
+If PHP still reports `Module "fileinfo" is already loaded`, `Module "sqlite3" is
+already loaded`, or an `undefined symbol: pdo_dbh_ce` warning, remove the duplicate
+manual extension lines from `/etc/php/8.5/cli/php.ini`. Comment out these lines if they
+are present, leaving the package-managed files in `/etc/php/8.5/cli/conf.d/` enabled:
+
+```ini
+; extension=fileinfo
+; extension=pdo_sqlite
+; extension=sqlite3
+```
+
+Use `sudoedit /etc/php/8.5/cli/php.ini` to make the change, then verify the CLI has one
+SQLite PDO driver and no startup warnings:
+
+```bash
+php -m | grep -E 'fileinfo|mbstring|PDO|pdo_sqlite|sqlite3|xml'
+php --ri pdo_sqlite
+```
+
+If `composer --version` reports an old distribution package such as 2.2.x, install the
+current Composer release in your user-local bin directory:
+
+```bash
+mkdir -p ~/.local/bin
+php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');"
+php composer-setup.php --install-dir="$HOME/.local/bin" --filename=composer
+rm composer-setup.php
+export PATH="$HOME/.local/bin:$PATH"
+composer --version
+```
+
+Add `~/.local/bin` to your shell's `PATH` permanently if the new `composer` command is
+not available in new terminals.
+
+Open a new shell, then confirm the important modules are loaded:
+
+```bash
+php -m | grep -E 'ctype|fileinfo|mbstring|pdo_sqlite|xml'
+```
+
+The Docker image is another easy setup option, but the Dockerfile must install the PHP
+extensions before running Composer. Add this after the `FROM php:8.5-fpm-bookworm AS build`
+stage begins if you use that workflow:
+
+```dockerfile
+RUN docker-php-ext-install mbstring pdo_sqlite
+```
 
 ```bash
 php --version
